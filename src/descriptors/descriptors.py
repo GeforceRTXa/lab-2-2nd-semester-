@@ -2,8 +2,7 @@ from src.exceptions.exceptions import InvalidPriorityError, IncorrectStatusError
     IncorrectTaskIDError
 from src.constants import allowed_statuses
 from datetime import datetime
-from typing import Generic, TypeVar, Optional, Type
-
+from typing import Generic, TypeVar, Optional, Type, overload
 
 T = TypeVar('T')
 
@@ -11,7 +10,13 @@ class BaseDescriptor(Generic[T]):
     def __set_name__(self, owner: Type, name: str) -> None:
         self.private_name = f"_{name}"
 
-    def __get__(self, instance: Optional[object], owner: Type) -> T:
+    @overload
+    def __get__(self, instance: None, owner: Type) -> "BaseDescriptor[T]": ...
+
+    @overload
+    def __get__(self, instance: object, owner: Type) -> T: ...
+
+    def __get__(self, instance: Optional[object], owner: Type):
         if instance is None:
             return self
         return getattr(instance, self.private_name)

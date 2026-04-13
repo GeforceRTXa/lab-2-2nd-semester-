@@ -3,13 +3,14 @@ from datetime import datetime, timedelta
 from src.constants import allowed_statuses
 from src.descriptors.descriptors import StatusDescriptor, PriorityDescriptor, CreationDateDescriptor, IdDescriptor, DescriptionDescriptor
 from uuid import uuid4
+from typing import cast
 
 class Task:
-    task_id: int = IdDescriptor()
-    description: str = DescriptionDescriptor()
-    priority: int = PriorityDescriptor()
-    status: str = StatusDescriptor()
-    created_at: datetime = CreationDateDescriptor()
+    task_id = IdDescriptor()
+    description = DescriptionDescriptor()
+    priority = PriorityDescriptor()
+    status = StatusDescriptor()
+    created_at = CreationDateDescriptor()
 
     def __init__(self, description: str, task_id: int = uuid4().int, status: str = allowed_statuses[0], created_at: datetime = datetime.now(), priority: int = 1) -> None:
         self.created_at = created_at
@@ -20,4 +21,5 @@ class Task:
 
     @property
     def is_ready(self) -> bool:
-        return datetime.now() - self.created_at > timedelta(seconds=60)
+        created_at = cast(datetime, self.created_at)
+        return datetime.now() - created_at > timedelta(seconds=60)

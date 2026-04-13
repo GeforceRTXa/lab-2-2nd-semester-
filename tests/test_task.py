@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from src.exceptions.exceptions import InvalidPriorityError
+from src.exceptions.exceptions import InvalidPriorityError, IncorrectDateError, IncorrectTaskIDError
 from src.task.task import Task
 from src.constants import allowed_statuses
 
@@ -68,4 +68,26 @@ def test_task_id():
     try:
         task.id = 1
     except AttributeError:
+        assert True
+
+def test_created_at_incorrect():
+    try:
+        Task(task_id=1, priority=1, description='test', created_at="123", status=allowed_statuses[0])
+        assert False
+    except TypeError:
+        assert True
+
+def test_created_at_incorrect_custom():
+    try:
+        Task(task_id=1, priority=1, description='test', created_at=datetime.fromisoformat("4000-10-10"),
+             status=allowed_statuses[0])
+        assert False
+    except IncorrectDateError:
+        assert True
+
+def test_task_id_incorrect():
+    try:
+        Task(task_id=-5, priority=1, description='test', created_at=datetime.now(), status=allowed_statuses[0])
+        assert False
+    except IncorrectTaskIDError:
         assert True
