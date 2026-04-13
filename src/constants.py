@@ -1,1 +1,1 @@
-SAMPLE_CONSTANT: int = 10
+allowed_statuses = ["new", "in_progress"]
